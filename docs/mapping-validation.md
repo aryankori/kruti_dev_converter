@@ -9,8 +9,8 @@ The mapping table is an initial partial implementation. The following are regres
 | v | अ | Independent vowel |
 | vk | आ | Longest-token matching |
 | vkS | औ | Three-character token precedence |
-| W | ॅ | Short e / candrabindu-like matra mapping |
-| kW |ॉ | Longer open-o mapping |
+| W | ॅ | Devanagari sign candra e |
+| kW | ॉ | Longer open-o mapping |
 | fd | कि | Pre-base short-i reordering |
 | dZ | र्क | Trailing reph reordering |
 | dke | काम | Matra and consonant sequence |

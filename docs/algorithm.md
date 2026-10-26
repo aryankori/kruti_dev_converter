@@ -14,7 +14,7 @@ The result is normalized to Unicode NFC. Characters without a mapping remain in 
 - The table is a practical initial mapping, not an exhaustive formal specification.
 - Token replacement is not reversible in general and can alter English text if given the wrong input encoding.
 - Reordering is pattern-based and may not cover all clusters or historical font variants.
-- W maps to ॅ, while the longer token kW maps toॉ in the current mapping convention. Regression tests cover this distinction.
+- W maps to ॅ, while the longer token kW maps to ॉ in the current mapping convention. Regression tests cover this distinction.
 - CSV output is re-serialized; XLSX conversion uses openpyxl and does not guarantee preservation of every advanced workbook feature.
 
 Accuracy must be evaluated against verified examples from the actual source font and document corpus.

@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/aryankori/kruti_dev_converter/actions/workflows/tests.yml/badge.svg)](https://github.com/aryankori/kruti_dev_converter/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
-[![License: MIT](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 An offline-first Python toolkit for converting explicitly identified **Kruti Dev 010** text into Unicode Devanagari. It includes a reusable API, a command-line tool, and opt-in conversion of selected CSV or XLSX columns.
 
