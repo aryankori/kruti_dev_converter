@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "kruti-dev-converter"
+version = "0.1.0"
+description = "Offline-first Kruti Dev 010 to Unicode Devanagari text converter"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Aryan Kori" }]
+keywords = ["kruti-dev", "unicode", "devanagari", "hindi", "font-conversion", "data-preservation"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Text Processing :: General",
+  "Topic :: Utilities",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+kruti-dev-convert = "kruti_dev_converter.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/aryankori/kruti_dev_converter"
+Issues = "https://github.com/aryankori/kruti_dev_converter/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kruti_dev_converter"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
