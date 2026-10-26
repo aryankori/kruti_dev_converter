@@ -8,12 +8,21 @@ class ConversionTests(unittest.TestCase):
         self.assertEqual(kruti_to_unicode("v"), "अ")
         self.assertEqual(kruti_to_unicode("vk"), "आ")
         self.assertEqual(kruti_to_unicode("vkS"), "औ")
+        self.assertEqual(kruti_to_unicode("W"), "ॅ")
+        self.assertEqual(kruti_to_unicode("kW"), "ॉ")
         self.assertEqual(kruti_to_unicode("[k"), "ख")
         self.assertEqual(kruti_to_unicode("Hk"), "भ")
 
     def test_common_words_from_mapping_table(self):
         self.assertEqual(kruti_to_unicode("dke"), "काम")
         self.assertEqual(kruti_to_unicode("Hkkjr"), "भारत")
+        self.assertEqual(kruti_to_unicode("lkekU;"), "सामान्य")
+        self.assertEqual(kruti_to_unicode("jktk"), "राजा")
+
+    def test_long_regression_sentence(self):
+        encoded = "Hkkjr ,d fo'kky ns'k gS tks nf{k.k ,f'k;k esa fLFkr gSA"
+        expected = "भारत एक विशाल देश है जो दक्षिण एशिया में स्थित है।"
+        self.assertEqual(kruti_to_unicode(encoded), expected)
 
     def test_short_i_matras_are_reordered(self):
         self.assertEqual(kruti_to_unicode("fd"), "कि")

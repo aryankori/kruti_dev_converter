@@ -25,6 +25,7 @@ classifiers = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+spreadsheet = ["openpyxl>=3.1"]
 
 [project.scripts]
 kruti-dev-convert = "kruti_dev_converter.cli:main"

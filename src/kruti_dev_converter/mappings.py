@@ -1,8 +1,8 @@
 """Initial Kruti Dev 010 token table.
 
 The table began with the mapping table supplied in the project's initial
-implementation. It is an initial coverage set, not an authoritative or
-exhaustive specification of every font variant.
+implementation. It is intentionally documented as an initial coverage set,
+not as an authoritative or exhaustive specification of every font variant.
 """
 
 MAPPINGS: tuple[tuple[str, str], ...] = (
@@ -26,7 +26,7 @@ MAPPINGS: tuple[tuple[str, str], ...] = (
     ("P", "च्"), ("T", "ज्"), ("L", "स्"), ("F", "थ्"),
     ("/", "ध्"), ("U", "न्"), ("I", "प्"), ("C", "ब्"),
     ("H", "भ्"), ("E", "म्"), ("Y", "ल्"), ("O", "व्"),
-    ("R", "त्"), ("Ø", "क्र"), ("W", "ॉ"), ("S", "ै"),
+    ("R", "त्"), ("Ø", "क्र"), ("W", "ॅ"), ("S", "ै"),
     ("'", "श्"), ('"', "ष्"),
     # Matras, marks, punctuation, and remaining supported tokens
     ("kW", "ॉ"), (".M", "ण्ड"), ("+", "़"), ("]", ","),
@@ -34,10 +34,11 @@ MAPPINGS: tuple[tuple[str, str], ...] = (
     ("k", "ा"), ("h", "ी"), ("q", "ु"), ("w", "ू"),
     ("s", "े"), ("~", "्"), ("a", "ं"), ("¡", "ँ"),
     ("%", "ः"), ("z", "्र"), ("A", "।"), ("f", "ि"),
-    ("Z", "Z"), ("@", "/"), ("}", "द्व"), ("\x60", "ृ"),
+    ("Z", "Z"), ("@", "/"), ("}", "द्व"), ("`", "ृ"),
     ("¼", "("), ("½", ")"), ("&", "-"), ("¾", "3/4"),
 )
 
+# Longest tokens must be tried first (e.g. "vkS" before "v").
 SORTED_MAPPINGS: tuple[tuple[str, str], ...] = tuple(
     sorted(MAPPINGS, key=lambda item: len(item[0]), reverse=True)
 )

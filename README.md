@@ -2,94 +2,83 @@
 
 [![Tests](https://github.com/aryankori/kruti_dev_converter/actions/workflows/tests.yml/badge.svg)](https://github.com/aryankori/kruti_dev_converter/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](LICENSE)
 
-Convert explicitly identified **Kruti Dev 010** legacy text into Unicode Devanagari using Python. The project is offline-first and dependency-light, with a reusable library and a command-line interface.
+An offline-first Python toolkit for converting explicitly identified **Kruti Dev 010** text into Unicode Devanagari. It includes a reusable API, a command-line tool, and opt-in conversion of selected CSV or XLSX columns.
 
-> **Status: early development (0.1.0).** The mapping table and edge-case coverage are not yet independently verified as exhaustive. Review converted output against the original source before using it in official, legal, financial, or archival records.
+> **Status: experimental.** The mapping table is partial and has not been verified against every historical Kruti Dev font variant. Review results before using them in official, legal, financial, or archival records.
 
-## Why this exists
+## Why it exists
 
-Older Hindi documents can contain legacy font-encoded text that is difficult to search, copy between systems, index, or analyze as Unicode. This project aims to provide a small, inspectable conversion engine that developers can reuse in data-cleaning and document-recovery workflows.
+Legacy Hindi text encoded through a font-specific mapping can be difficult to search, index, copy, and analyze as Unicode. This project provides an inspectable conversion engine for data-cleaning and document-recovery workflows.
 
-## Features
-
-- Converts the currently implemented Kruti Dev 010 token table to Unicode Devanagari.
-- Reorders short-i matra and reph patterns handled by the current algorithm.
-- Provides a Python API and a CLI for text, files, and standard input/output.
-- Runs locally without network access at conversion time.
-- Preserves unknown characters rather than deleting them.
-- Includes tests and a best-effort detection helper.
-
-## Installation
+## Install
 
 Python 3.10 or newer is required.
 
     python -m pip install .
 
-For development and tests:
+For XLSX support, install the optional dependency:
 
-    python -m pip install -e ".[dev]"
-    python -m unittest discover -s tests -v
+    python -m pip install '.[spreadsheet]'
 
-The package currently has no third-party runtime dependencies.
+To run the tests:
 
-## Command line
+    PYTHONPATH=src python -m unittest discover -s tests -v
 
-Convert a quoted string:
+## Convert text
 
     kruti-dev-convert "Hkkjr"
     # भारत
 
-Convert a text file to a new UTF-8 file:
+Python API:
 
-    kruti-dev-convert --input legacy.txt --output unicode.txt
-
-Use standard input/output in a pipeline:
-
-    printf 'Hkkjr' | kruti-dev-convert
-
-Input files are read as UTF-8 containing legacy key characters. Keep the original and write to a separate output path.
-
-To inspect the detection heuristic without converting:
-
-    kruti-dev-convert --input legacy.txt --check-encoding
-
-Detection is only a hint. Because Kruti Dev reuses ordinary Latin characters, a heuristic cannot reliably distinguish all legacy strings from English.
-
-## Python API
-
-    from kruti_dev_converter import kruti_to_unicode, looks_like_kruti
-
+    from kruti_dev_converter import kruti_to_unicode
     print(kruti_to_unicode("Hkkjr"))  # भारत
 
-    # Heuristic only; not proof of the input encoding.
-    print(looks_like_kruti("lkekU;"))
+The converter does not prove an input is Kruti Dev. Characters used by the legacy encoding overlap with ordinary Latin text, so only convert text whose encoding you have confirmed.
 
-## Not supported yet
+## Convert selected CSV columns
 
-- Word documents with formatting preservation.
-- Excel workbooks or automatic identification of legacy-encoded cells.
-- OCR for scanned documents or images.
-- Guaranteed coverage of all Kruti Dev font revisions, custom glyphs, and unusual ligatures.
-- Automatic encoding confirmation.
+The first row must contain unique column headers. Column names are exact and case-sensitive.
 
-CSV, Excel, DOCX, and PDF integrations should be separate features with dedicated fixtures and data-preservation tests, rather than applying a text converter blindly to every cell or paragraph.
+    kruti-dev-convert --csv --input legacy.csv --output unicode.csv --column "Hindi Name"
+
+Multiple selected columns can be supplied by repeating --column. CSV input defaults to UTF-8 with BOM support; use --input-encoding for another known encoding. You may set a one-character separator with --delimiter.
+
+The output is a separate UTF-8 CSV. It is re-serialized, so quoting and line endings can change even where cell values do not. The original is never overwritten in place.
+
+## Convert selected XLSX columns
+
+    kruti-dev-convert --xlsx --input legacy.xlsx --output unicode.xlsx --sheet "Sheet1" --column "Hindi Name"
+
+Only selected **string** cells below the specified header row are converted. Numeric values, blanks, formulas, and unselected columns are left alone. Formatting is generally preserved by openpyxl, but all advanced Excel features, macros, external links, and workbook extensions are not guaranteed. Review the output in Excel before relying on it.
+
+The tool refuses to replace an existing output unless you explicitly add --overwrite. The input and output path must always differ.
+
+## Current scope
+
+- Kruti Dev 010: experimental / partial mapping coverage.
+- CSV: selected columns only.
+- XLSX: selected string cells in a named worksheet; optional openpyxl dependency.
+- DOCX formatting-preserving conversion: not implemented.
+- OCR for scans or images: not implemented.
+- DevLys, Chanakya, 4C Gandhi, and reverse conversion: not implemented.
 
 ## Data safety
 
-1. Keep an untouched copy of the original document.
-2. Confirm the source text is actually Kruti Dev 010 before converting it.
-3. Compare the output with the original, especially names, dates, quantities, and financial values.
-4. Do not treat successful execution as proof of linguistic accuracy.
-5. Do not upload sensitive administrative records to public issues or tests. Use synthetic or appropriately redacted examples.
+1. Keep an untouched copy of every original file.
+2. Confirm the source encoding before conversion.
+3. Compare output for names, dates, quantities, and financial values.
+4. Treat successful execution as proof only that the process ran, not that the Hindi is correct.
+5. Do not upload sensitive government records to public issues or test fixtures. Use synthetic or properly redacted examples.
 
-## Contributing
+## Mapping validation and contributions
 
-Bug reports and tested mapping examples are welcome. Include the source font if known, a short non-sensitive input example, the expected Unicode output and how it was verified, and the actual output from the converter.
+See docs/mapping-validation.md, docs/algorithm.md, and docs/limitations.md.
 
-See docs/supported-encodings.md and docs/algorithm.md.
+Bug reports should include the source font, a short non-sensitive sample, expected Unicode text and how it was verified, and the actual output. Mapping examples from a verified document are more valuable than guessed additions.
 
 ## License
 
-The project is released under the MIT License. See LICENSE. Please open an issue if you identify mapping data whose provenance or attribution needs clarification.
+MIT. See LICENSE. The mapping table is still being validated; please flag any provenance or attribution issue before contributing external data.
