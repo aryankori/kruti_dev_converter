@@ -41,6 +41,14 @@ class ConversionTests(unittest.TestCase):
     def test_output_is_unicode_devanagari(self):
         self.assertEqual(kruti_to_unicode("Hkkjr"), "भारत")
 
+    def test_half_form_plus_aa_stroke_is_a_full_consonant(self):
+        # Synthetic, non-sensitive vectors.
+        self.assertEqual(kruti_to_unicode("Lkkou"), "सावन")
+        self.assertEqual(kruti_to_unicode("Ekkuo"), "मानव")
+        self.assertEqual(kruti_to_unicode("Ikkuh"), "पानी")
+        self.assertEqual(kruti_to_unicode("cYYkk"), "बल्ला")
+        self.assertEqual(kruti_to_unicode("Rkkjk"), "तारा")
+
     def test_detection_is_only_a_heuristic(self):
         self.assertTrue(looks_like_kruti("lkekU;"))
         self.assertFalse(looks_like_kruti("सामान्य"))

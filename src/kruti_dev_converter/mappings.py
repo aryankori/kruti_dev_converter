@@ -27,6 +27,11 @@ MAPPINGS: tuple[tuple[str, str], ...] = (
     ("/", "ध्"), ("U", "न्"), ("I", "प्"), ("C", "ब्"),
     ("H", "भ्"), ("E", "म्"), ("Y", "ल्"), ("O", "व्"),
     ("R", "त्"), ("Ø", "क्र"), ("W", "ॅ"), ("S", "ै"),
+    # Full consonants typed as half form plus the aa stroke (k). Common in
+    # hand-typed records; without these the output reads e.g. "स्ा" for "स".
+    ("Dk", "क"), ("Xk", "ग"), ("Pk", "च"), ("Tk", "ज"), ("Lk", "स"),
+    ("Uk", "न"), ("Ik", "प"), ("Ck", "ब"), ("Ek", "म"), ("Yk", "ल"),
+    ("Ok", "व"), ("Rk", "त"),
     ("'", "श्"), ('"', "ष्"),
     # Matras, marks, punctuation, and remaining supported tokens
     ("kW", "ॉ"), (".M", "ण्ड"), ("+", "़"), ("]", ","),
