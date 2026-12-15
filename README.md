@@ -14,7 +14,19 @@ Legacy Hindi text encoded through a font-specific mapping can be difficult to se
 
 ## Install
 
-Python 3.10 or newer is required.
+Python 3.10 or newer is required. For the locked development environment, install
+[`uv`](https://docs.astral.sh/uv/) and run:
+
+    uv sync --locked --all-extras
+
+This creates a local `.venv` using the Python version in `.python-version` and
+installs the spreadsheet and development extras. Run the CLI and tests with
+`uv run --locked`:
+
+    uv run --locked kruti-dev-convert "Hkkjr"
+    uv run --locked python -m unittest discover -s tests -v
+
+For a regular pip install without the development environment:
 
     python -m pip install .
 

@@ -13,12 +13,13 @@ jobs:
         python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install package and optional XLSX test dependency
-        run: python -m pip install -e ".[spreadsheet]"
+          enable-cache: true
+      - name: Install locked project dependencies
+        run: uv sync --locked --all-extras
       - name: Run unit tests
-        run: python -m unittest discover -s tests -v
+        run: uv run --locked python -m unittest discover -s tests -v
       - name: Check CLI help
-        run: PYTHONPATH=src python -m kruti_dev_converter.cli --help
+        run: uv run --locked python -m kruti_dev_converter.cli --help
