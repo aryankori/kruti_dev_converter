@@ -1,96 +1,152 @@
-# Kruti Dev Converter
+# Kruti Dev to Unicode Converter
+
+Converts Hindi text typed in the Kruti Dev 010 font to Unicode (Devanagari), offline, from the command line or Python. It also converts chosen columns in CSV and Excel files.
 
 [![Tests](https://github.com/aryankori/kruti_dev_converter/actions/workflows/tests.yml/badge.svg)](https://github.com/aryankori/kruti_dev_converter/actions/workflows/tests.yml)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-An offline-first Python toolkit for converting explicitly identified **Kruti Dev 010** text into Unicode Devanagari. It includes a reusable API, a command-line tool, and opt-in conversion of selected CSV or XLSX columns.
+> **Experimental.** The mapping table is partial and has not been checked against every Kruti Dev font variant. Review the result before using it in official, legal, financial or archival records.
 
-> **Status: experimental.** The mapping table is partial and has not been verified against every historical Kruti Dev font variant. Review results before using them in official, legal, financial, or archival records.
+## Quickstart
+
+No clone needed. With [uv](https://docs.astral.sh/uv/) installed:
+
+```sh
+uvx --from git+https://github.com/aryankori/kruti_dev_converter kruti-dev-convert "Hkkjr"
+```
+
+```text
+भारत
+```
 
 ## Why it exists
 
-Legacy Hindi text encoded through a font-specific mapping can be difficult to search, index, copy, and analyze as Unicode. This project provides an inspectable conversion engine for data-cleaning and document-recovery workflows.
+Kruti Dev (कृतिदेव) is an old Hindi font that stores Latin characters and only draws them as Hindi. The word भारत is really saved as `Hkkjr`. Without the font the text is unreadable, and even with it you cannot search, sort or copy it as Hindi. Many old Hindi documents and spreadsheets are still in this form. This tool turns that text into real Unicode Hindi on your own computer, so nothing has to be pasted into a website.
 
 ## Install
 
-Python 3.10 or newer is required. For the locked development environment, install
-[`uv`](https://docs.astral.sh/uv/) and run:
+Requirements: Python 3.10 or newer.
 
-    uv sync --locked --all-extras
+```sh
+git clone https://github.com/aryankori/kruti_dev_converter.git
+cd kruti_dev_converter
+python -m pip install .
+```
 
-This creates a local `.venv` using the Python version in `.python-version` and
-installs the spreadsheet and development extras. Run the CLI and tests with
-`uv run --locked`:
+For Excel (XLSX) files, install the extra dependency:
 
-    uv run --locked kruti-dev-convert "Hkkjr"
-    uv run --locked python -m unittest discover -s tests -v
+```sh
+python -m pip install ".[spreadsheet]"
+```
 
-For a regular pip install without the development environment:
+## Usage
 
-    python -m pip install .
+### Text
 
-For XLSX support, install the optional dependency:
+```sh
+kruti-dev-convert "Hkkjr ,d fo'kky ns'k gS"
+```
 
-    python -m pip install '.[spreadsheet]'
+```text
+भारत एक विशाल देश है
+```
 
-To run the tests:
+With no text argument, the command reads from standard input.
 
-    PYTHONPATH=src python -m unittest discover -s tests -v
+### Python
 
-## Convert text
+```python
+from kruti_dev_converter import kruti_to_unicode
 
-    kruti-dev-convert "Hkkjr"
-    # भारत
+print(kruti_to_unicode("Hkkjr"))  # भारत
+```
 
-Python API:
+### CSV columns
 
-    from kruti_dev_converter import kruti_to_unicode
-    print(kruti_to_unicode("Hkkjr"))  # भारत
+Given `legacy.csv`:
 
-The converter does not prove an input is Kruti Dev. Characters used by the legacy encoding overlap with ordinary Latin text, so only convert text whose encoding you have confirmed.
+```text
+id,Hindi Name,amount
+1,Hkkjr,250
+2,dke,90
+```
 
-## Convert selected CSV columns
+```sh
+kruti-dev-convert --csv --input legacy.csv --output unicode.csv --column "Hindi Name"
+```
 
-The first row must contain unique column headers. Column names are exact and case-sensitive.
+`unicode.csv` then holds:
 
-    kruti-dev-convert --csv --input legacy.csv --output unicode.csv --column "Hindi Name"
+```text
+id,Hindi Name,amount
+1,भारत,250
+2,काम,90
+```
 
-Multiple selected columns can be supplied by repeating --column. CSV input defaults to UTF-8 with BOM support; use --input-encoding for another known encoding. You may set a one-character separator with --delimiter.
+Column names are exact and case-sensitive. Repeat `--column` to convert more than one. Use `--input-encoding` if the file is not UTF-8, and `--delimiter` for another separator. Quoting and line endings can change in the output file.
 
-The output is a separate UTF-8 CSV. It is re-serialized, so quoting and line endings can change even where cell values do not. The original is never overwritten in place.
+### Excel columns
 
-## Convert selected XLSX columns
+```sh
+kruti-dev-convert --xlsx --input legacy.xlsx --output unicode.xlsx --sheet "Sheet1" --column "Hindi Name"
+```
 
-    kruti-dev-convert --xlsx --input legacy.xlsx --output unicode.xlsx --sheet "Sheet1" --column "Hindi Name"
+Only text cells below the header row are converted. Numbers, blanks, formulas and other columns stay as they are. Macros, external links and some advanced Excel features may not survive, so check the output in Excel.
 
-Only selected **string** cells below the specified header row are converted. Numeric values, blanks, formulas, and unselected columns are left alone. Formatting is generally preserved by openpyxl, but all advanced Excel features, macros, external links, and workbook extensions are not guaranteed. Review the output in Excel before relying on it.
+The input file is never changed, and an existing output file is only replaced if you add `--overwrite`.
 
-The tool refuses to replace an existing output unless you explicitly add --overwrite. The input and output path must always differ.
+## What it covers
 
-## Current scope
+| Format or encoding | Support |
+|---|---|
+| Kruti Dev 010 | Partial mapping, experimental |
+| Plain text, CSV columns, XLSX columns | Yes |
+| Word documents (DOCX) with formatting kept | No |
+| Scans and images (OCR) | No |
+| DevLys, Chanakya, 4C Gandhi | No |
+| Unicode back to Kruti Dev | No |
 
-- Kruti Dev 010: experimental / partial mapping coverage.
-- CSV: selected columns only.
-- XLSX: selected string cells in a named worksheet; optional openpyxl dependency.
-- DOCX formatting-preserving conversion: not implemented.
-- OCR for scans or images: not implemented.
-- DevLys, Chanakya, 4C Gandhi, and reverse conversion: not implemented.
+The tool cannot prove that text is Kruti Dev, because the encoding uses ordinary Latin letters. Only convert text that you know is Kruti Dev.
 
-## Data safety
+## Before you use it on real records
 
 1. Keep an untouched copy of every original file.
-2. Confirm the source encoding before conversion.
-3. Compare output for names, dates, quantities, and financial values.
-4. Treat successful execution as proof only that the process ran, not that the Hindi is correct.
-5. Do not upload sensitive government records to public issues or test fixtures. Use synthetic or properly redacted examples.
+2. Compare names, dates, quantities and amounts after conversion.
+3. A run without errors does not prove that the Hindi is correct.
+4. Do not post private or government records in public issues. Use made-up examples.
 
-## Mapping validation and contributions
+## Project structure
 
-See docs/mapping-validation.md, docs/algorithm.md, and docs/limitations.md.
+```text
+src/kruti_dev_converter/mappings.py      Kruti Dev 010 to Unicode table
+src/kruti_dev_converter/converter.py     conversion and character reordering
+src/kruti_dev_converter/spreadsheets.py  CSV and XLSX columns
+src/kruti_dev_converter/detection.py     rough check for Kruti Dev-like text
+src/kruti_dev_converter/cli.py           the kruti-dev-convert command
+tests/                                   tests
+examples/                                a short Python example
+docs/                                    algorithm, limits, mapping checks
+```
 
-Bug reports should include the source font, a short non-sensitive sample, expected Unicode text and how it was verified, and the actual output. Mapping examples from a verified document are more valuable than guessed additions.
+## Tests
 
-## License
+```sh
+uv sync --locked --all-extras
+uv run --locked python -m unittest discover -s tests -v
+```
 
-MIT. See LICENSE. The mapping table is still being validated; please flag any provenance or attribution issue before contributing external data.
+## Tech stack
+
+- Python 3.10 or newer, with no required dependencies
+- openpyxl for XLSX files (optional)
+- uv for the development environment, GitHub Actions for tests
+
+## Status
+
+experiment. Common words and sentences convert correctly, and the mapping table is still being checked. See [mapping validation](docs/mapping-validation.md), [algorithm](docs/algorithm.md) and [limitations](docs/limitations.md).
+
+Found a word that converts wrongly? Open an issue with a short sample that is not private, the Hindi you expected, and the output you got.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
