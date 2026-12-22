@@ -49,6 +49,38 @@ class ConversionTests(unittest.TestCase):
         self.assertEqual(kruti_to_unicode("cYYkk"), "बल्ला")
         self.assertEqual(kruti_to_unicode("Rkkjk"), "तारा")
 
+    def test_curly_quotes_are_the_other_letter(self):
+        # Word swaps the straight quote keys for curly ones. In Kruti Dev 010
+        # curly double quotes draw sha and curly single quotes draw ssa.
+        self.assertEqual(kruti_to_unicode("fo\u201dks\u2019k"), "विशेष")
+        self.assertEqual(kruti_to_unicode("\u201ckklu"), "शासन")
+        self.assertEqual(kruti_to_unicode("izdks\u2019B"), "प्रकोष्ठ")
+        self.assertEqual(kruti_to_unicode("\u2018k"), "ष")
+
+    def test_conjunct_and_half_form_keys(self):
+        for source, expected in (
+            ("fo|ky;", "विद्यालय"), ("v)Z", "अर्द्ध"), ("iznÙk", "प्रदत्त"),
+            ("inkséfr", "पदोन्नति"), ("Mªk¶V", "ड्राफ्ट"), ("#i;s", "रुपये"),
+            (":i", "रूप"), ("bysDVªWkfud", "इलेक्ट्रॉनिक"), ("yf{kr", "लक्षित"),
+            ("y{;", "लक्ष्य"), ("iq.;", "पुण्य"), ("vkWfQl", "ऑफिस"),
+            ("¶ksu", "फेन"), ("L=h \u00f3h", "स्त्री स्त्री"), ("«k \u00b8k", "त्र य"),
+        ):
+            with self.subTest(source):
+                self.assertEqual(kruti_to_unicode(source), expected)
+
+    def test_reph_joined_to_other_signs(self):
+        self.assertEqual(kruti_to_unicode("o\u00b1"), "र्वं")
+        self.assertEqual(kruti_to_unicode("o\u00f5"), "र्वैं")
+
+    def test_punctuation_and_devanagari_digit_keys(self):
+        self.assertEqual(kruti_to_unicode("D;k\\"), "क्या?")
+        self.assertEqual(kruti_to_unicode("^Hkkjr*"), "\u2018भारत\u2019")
+        self.assertEqual(kruti_to_unicode("\u00dfHkkjr\u00de"), "\u201cभारत\u201d")
+        self.assertEqual(kruti_to_unicode("dke( dkeAA"), "काम; काम॥")
+        self.assertEqual(
+            kruti_to_unicode("\u0152\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039"), "०१२३४५६७८९"
+        )
+
     def test_detection_is_only_a_heuristic(self):
         self.assertTrue(looks_like_kruti("lkekU;"))
         self.assertFalse(looks_like_kruti("सामान्य"))

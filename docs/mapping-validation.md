@@ -19,6 +19,12 @@ The mapping table is an initial partial implementation. The following are regres
 
 The longer sentence is also used as an external regression example by ErParmod/hindi-font-converter: https://github.com/ErParmod/hindi-font-converter/blob/598166204ba6d27e7d09cf5dfef3eba74219b098/__tests__/converter.test.js. This project uses the input/output pair as a test vector, not the other project's implementation code.
 
+## Keys read off the font
+
+The second half of the table in `mappings.py` (81 keys, plus half forms joined to the aa stroke) was read off the glyphs of the Kruti Dev 010 font itself, in the related project [gazette-pdf-fixer](https://github.com/aryankori/gazette-pdf-fixer). Many of these keys are rare and have only been checked against the font, not in a real document.
+
+Curly quotes need care. Word swaps the straight quote keys for curly ones, and Kruti Dev 010 draws the other letter on them: curly double quotes are श and curly single quotes are ष. In Kruti Dev 040 Wide they draw the same letter as the straight quotes. This tool sees only text, not the font, so it always follows 010.
+
 ## Cross-check references
 
 These public references can help spot-check tokens but do not prove that all mappings or historical variants are covered:
