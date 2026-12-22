@@ -77,6 +77,7 @@ class ConversionTests(unittest.TestCase):
         self.assertEqual(kruti_to_unicode("^Hkkjr*"), "\u2018भारत\u2019")
         self.assertEqual(kruti_to_unicode("\u00dfHkkjr\u00de"), "\u201cभारत\u201d")
         self.assertEqual(kruti_to_unicode("dke( dkeAA"), "काम; काम॥")
+        self.assertEqual(kruti_to_unicode("2 \u00be 2"), "2 = 2")
         self.assertEqual(
             kruti_to_unicode("\u0152\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039"), "०१२३४५६७८९"
         )

@@ -40,7 +40,7 @@ MAPPINGS: tuple[tuple[str, str], ...] = (
     ("s", "े"), ("~", "्"), ("a", "ं"), ("¡", "ँ"),
     ("%", "ः"), ("z", "्र"), ("A", "।"), ("f", "ि"),
     ("Z", "Z"), ("@", "/"), ("}", "द्व"), ("`", "ृ"),
-    ("¼", "("), ("½", ")"), ("&", "-"), ("¾", "3/4"),
+    ("¼", "("), ("½", ")"), ("&", "-"), ("¾", "="),
     # The keys below were read off the glyphs of the Kruti Dev 010 font.
     # Word swaps the straight quote keys for curly quotes, and the font draws
     # the other letter on them: curly double is sha, curly single is ssa.
