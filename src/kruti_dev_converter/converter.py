@@ -12,20 +12,20 @@ _REPH = re.compile(rf"((?:{_CONSONANT}्)*{_CONSONANT}[ा-ौिंँ]*)Z")
 _NUMERIC_ONLY = re.compile(r"[\d\s.,:/+\-]+")
 
 
+_TARGETS = dict(reversed(SORTED_MAPPINGS))  # for a key listed twice, the first wins
+# Tokens of two or more keys, longest first, so that "vkS" is found before "vk".
+_LONG_TOKEN = re.compile("(" + "|".join(re.escape(source) for source, _ in SORTED_MAPPINGS if len(source) > 1) + ")")
+_SINGLE_KEYS = str.maketrans({source: target for source, target in _TARGETS.items() if len(source) == 1})
+
+
 def _substitute_tokens(text: str) -> str:
     """Substitute known legacy tokens, trying longer tokens first."""
-    output: list[str] = []
-    position = 0
-    while position < len(text):
-        for source, target in SORTED_MAPPINGS:
-            if text.startswith(source, position):
-                output.append(target)
-                position += len(source)
-                break
-        else:
-            output.append(text[position])
-            position += 1
-    return "".join(output)
+    # The split puts long tokens at the odd places and the text between them,
+    # where only single keys are left to replace, at the even places.
+    parts = _LONG_TOKEN.split(text)
+    parts[::2] = [part.translate(_SINGLE_KEYS) for part in parts[::2]]
+    parts[1::2] = [_TARGETS[part] for part in parts[1::2]]
+    return "".join(parts)
 
 
 def kruti_to_unicode(text: str) -> str:
